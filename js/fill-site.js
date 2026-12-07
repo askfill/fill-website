@@ -1076,7 +1076,8 @@
    The form posts to a Google Apps Script web app in Fill's Google Workspace (its code is not in this repo): the CV goes to a
    Drive folder, a row goes into the "Fill applications inbox" sheet, and the hiring channel in Slack gets a short
    note. Nothing is stored at Webflow. If APPLY_URL is emptied the form runs in test mode and sends nothing.
-   Live on fill.work since 19 Nov 2026. */
+   Live on fill.work since 19 Nov 2026. Since 7 Dec 2026 the spontaneous application also asks which department
+   (Product, Growth or Operations); a named role already says it, so its page skips the question. */
 (function(){
   if(!/^\/job-board\//.test(location.pathname))return;
   var APPLY_URL='https://script.google.com/macros/s/AKfycbwFfERHFxCUJFS0xFvmp1kXlJKdyQzUigOoNf_JfJkJEJZVkzU5TZ9jCEQnhenRyhc/exec';
@@ -1115,22 +1116,41 @@
   +'.ja-done{text-align:center;padding:16px 0}.ja-done[hidden]{display:none}'
   +'.ja-ok{width:48px;height:48px;border-radius:50%;background:#3E63E6;display:grid;place-items:center;margin:0 auto 16px}.ja-ok svg{width:22px;height:22px}'
   +'.ja-done h3{margin:0 0 8px;font-family:inherit;font-size:20px;font-weight:500;line-height:1.3;color:#14141C}.ja-done p{margin:0;font-size:15px;line-height:1.5;color:#6B6B78}'
-  +'@media (max-width:600px){.job-bottom-cta.ja-on{padding-left:12px!important;padding-right:12px!important}.ja-card{padding:20px;border-radius:20px}.ja-row{grid-template-columns:1fr;gap:0}.ja-btn{width:100%}}'
+  +'.ja-dep{border:0;margin:0 0 16px;padding:0;min-width:0}.ja-dep legend{padding:0}'
+  +'.ja-deps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}'
+  +'.ja-d{position:relative;display:block;padding:14px 14px 14px 40px;border:1px solid #E4E2DE;border-radius:12px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}'
+  +'.ja-d:hover{border-color:#C9C6C1}'
+  +'.ja-d input{position:absolute;left:14px;top:16px;width:16px;height:16px;margin:0;accent-color:#3E63E6;cursor:pointer}'
+  +'.ja .ja-d b{display:block;margin:0 0 4px;font-size:15px;line-height:1.3;font-weight:500;color:#14141C}'
+  +'.ja-d span{display:block;font-size:13px;line-height:1.45;color:#6B6B78}'
+  +'.ja-d:has(input:checked){border-color:#3E63E6;background:#F4F6FE}'
+  +'.ja-d:focus-within{border-color:#3E63E6;box-shadow:0 0 0 4px rgba(62,99,230,.14)}'
+  +'.ja-dep[aria-invalid=true] .ja-d{border-color:#C2412D}'
+  +'@media (max-width:600px){.job-bottom-cta.ja-on{padding-left:12px!important;padding-right:12px!important}.ja-card{padding:20px;border-radius:20px}.ja-row{grid-template-columns:1fr;gap:0}.ja-deps{grid-template-columns:1fr;gap:8px}.ja-btn{width:100%}}'
   +'@media (prefers-reduced-motion:reduce){.ja-sp{animation-duration:2.4s}.ja *{transition:none!important}}';
+  var DEPTS=[
+    ['Product','Build the Fill platform with us: engineering, design and product work on what buyers, suppliers and consultants use every day.'],
+    ['Growth','Bring new customers and suppliers to Fill and help them get value from it: sales, marketing and partnerships.'],
+    ['Operations','Run the company behind the product: finance, HR and legal, from budgets and contracts to hiring and compliance.']];
   var FILE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>';
   var OK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7.5"/></svg>';
-  var ERR={invalid:'Check your name and email address.',linkedin:'That doesn\'t look like a LinkedIn profile link.',too_big:'Your CV is over 10 MB. Try a smaller PDF.',not_pdf:'Your CV needs to be a PDF.',server:'Something went wrong on our side. Please try again in a minute.',network:'We couldn\'t reach our inbox. Check your connection and try again.'};
+  var ERR={invalid:'Check your name and email address.',linkedin:'That doesn\'t look like a LinkedIn profile link.',too_big:'Your CV is over 10 MB. Try a smaller PDF.',not_pdf:'Your CV needs to be a PDF.',department:'Choose a department.',server:'Something went wrong on our side. Please try again in a minute.',network:'We couldn\'t reach our inbox. Check your connection and try again.'};
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 
   function go(){
     var cta=document.querySelector('.job-bottom-cta');if(!cta||cta.classList.contains('ja-on'))return;
     if(!document.getElementById('fill-apply-css')){var st=document.createElement('style');st.id='fill-apply-css';st.textContent=CSS;document.head.appendChild(st);}
     var h1=document.querySelector('h1'),role=h1?h1.textContent.trim():'Spontaneous application';
+    var askDept=/spontaneous/i.test(role+' '+location.pathname);
+    var deptHtml=askDept?'<fieldset class="ja-dep"><legend class="ja-l">Which department interests you?</legend><div class="ja-deps">'
+      +DEPTS.map(function(d){return '<label class="ja-d"><input type="radio" name="department" value="'+d[0]+'"><b>'+d[0]+'</b><span>'+d[1]+'</span></label>';}).join('')
+      +'</div></fieldset>':'';
     cta.classList.add('ja-on');
     var old=cta.querySelector('.job-apply-btn');if(old)old.remove();
     var box=document.createElement('section');box.className='ja';box.id='apply';box.setAttribute('aria-label','Apply to Fill');
     box.innerHTML='<div class="ja-card"><form class="ja-form" novalidate>'
       +'<p class="ja-lead">Takes two minutes. A person at Fill reads every application.</p>'
+      +deptHtml
       +'<div class="ja-row"><label class="ja-f"><span class="ja-l">Name</span><input type="text" name="name" autocomplete="name" required maxlength="120"></label>'
       +'<label class="ja-f"><span class="ja-l">Email</span><input type="email" name="email" autocomplete="email" required maxlength="200"></label></div>'
       +'<label class="ja-f"><span class="ja-l">LinkedIn profile <small>(optional if you add a CV)</small></span><input type="url" name="linkedin" inputmode="url" placeholder="linkedin.com/in/your-name" maxlength="300"></label>'
@@ -1152,6 +1172,9 @@
 
     var form=box.querySelector('form'),f=form.elements,err=box.querySelector('.ja-err'),btn=box.querySelector('.ja-btn'),done=box.querySelector('.ja-done');
     var drop=box.querySelector('.ja-drop'),dt=drop.querySelector('.ja-dt'),started=Date.now(),cv=null;
+    var dep=box.querySelector('.ja-dep');
+    function chosenDept(){var c=dep&&dep.querySelector('input:checked');return c?c.value:'';}
+    if(dep)dep.addEventListener('change',function(){dep.removeAttribute('aria-invalid');if(err.textContent===ERR.department)err.textContent='';});
 
     [].forEach.call(document.querySelectorAll('a.job-apply-btn'),function(a){
       a.setAttribute('href','#apply');a.removeAttribute('target');a.removeAttribute('rel');
@@ -1178,6 +1201,7 @@
     function bad(el,msg){el.setAttribute('aria-invalid','true');err.textContent=msg;el.focus();return false;}
     function valid(){
       [f.name,f.email,f.linkedin].forEach(function(el){el.removeAttribute('aria-invalid');});
+      if(dep){dep.removeAttribute('aria-invalid');if(!chosenDept()){dep.setAttribute('aria-invalid','true');err.textContent=ERR.department;dep.querySelector('input').focus();return false;}}
       if(!f.name.value.trim())return bad(f.name,'Add your name.');
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim()))return bad(f.email,'Add an email address we can reply to.');
       var li=f.linkedin.value.trim();if(li&&!/^https?:\/\//i.test(li)){li='https://'+li.replace(/^\/+/,'');f.linkedin.value=li;}
@@ -1198,7 +1222,7 @@
       if(btn.disabled||!valid())return;
       busy(true);
       (cv?read(cv):Promise.resolve('')).then(function(b64){
-        var body={role:role,page:location.href,name:f.name.value.trim(),email:f.email.value.trim(),linkedin:f.linkedin.value.trim(),message:f.message.value.trim(),website:f.website.value,started:started,cv:cv?{name:cv.name,data:b64}:null};
+        var body={role:role,department:chosenDept(),page:location.href,name:f.name.value.trim(),email:f.email.value.trim(),linkedin:f.linkedin.value.trim(),message:f.message.value.trim(),website:f.website.value,started:started,cv:cv?{name:cv.name,data:b64}:null};
         if(!APPLY_URL){console.info('[apply] test mode, nothing sent',{role:body.role,name:body.name,cv:cv?cv.name:null});return new Promise(function(r){setTimeout(function(){r({ok:true});},900);});}
         return fetch(APPLY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow'}).then(function(r){return r.json();});
       }).then(function(res){
