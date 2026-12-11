@@ -1255,12 +1255,11 @@
     if(feat){
       var x=d(feat),a=feat.querySelector('a.link-heading-blog')||feat.querySelector('a'),img=feat.querySelector('img'),h3=feat.querySelector('h3');
       var w=String(x.words).split('/').map(function(s){return s.trim();}).filter(Boolean).slice(0,2);
-      var ini=String(x.author||'').split(/\s+/).filter(Boolean).map(function(s){return s.charAt(0);}).join('').slice(0,2);
       var sec=document.createElement('section');sec.className='fb-featured-wrap';sec.setAttribute('aria-label','Featured post');
       sec.innerHTML='<div class="fb-label"><span class="fb-dot" aria-hidden="true"></span>Featured</div>'+
         '<a class="fb-featured" href="'+esc(a&&a.getAttribute('href'))+'"><div class="fb-f-text"><div class="fb-pills">'+pills(x)+'</div>'+
         '<h2 class="fb-f-title">'+esc(h3&&h3.textContent)+'</h2>'+
-        (x.author?'<div class="fb-f-foot"><span class="fb-av" aria-hidden="true">'+esc(ini)+'</span><span>'+esc(x.author)+'</span></div>':'')+
+        '<div class="fb-f-foot"><span>Fill staff</span></div>'+
         '</div><div class="fb-f-media"><img src="'+esc(img&&(img.currentSrc||img.src))+'" alt="'+esc(img&&img.alt)+'" loading="eager">'+
         (w.length?'<div class="fb-words" aria-hidden="true">'+w.map(function(s){return '<span>'+esc(s)+'</span>';}).join('')+'</div>':'')+'</div></a>';
       wrap.parentNode.insertBefore(sec,wrap);
