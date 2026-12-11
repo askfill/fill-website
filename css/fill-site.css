@@ -642,3 +642,5 @@ html body .cmp-btn-primary,html body .sec-btn-pill,html body:has(.cmp-btn-primar
 html body a.link-image-blog{text-decoration:none}
 /* Pass 43: blog cards. Swedish posts (Language field = sv, bound to data-lang on the card link) get "· SV" after the category chip text, so the blog list shows which posts are in Swedish. */
 html body a.link-image-blog[data-lang="sv"] .category-blog::after{content:"\00a0\00b7\00a0SV";letter-spacing:.04em}
+/* Pass 44: blog list. A site-wide typography embed gives the first blog card a "featured" title size (--sdt-feat, 30-36 px), but the first card is the same width as the rest, so its title just looked too big. Same card size for all. */
+html body .collection-list-large>.collection-item:first-child h3.heading-blog.heading-blog.heading-blog{font-size:var(--sdt-card)!important;line-height:1.25!important;letter-spacing:-.01em!important}
