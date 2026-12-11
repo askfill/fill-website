@@ -634,3 +634,7 @@ html body .cqs-photo[data-cqs-photo="ssab"]{background-image:url("https://cdn.pr
 }
 /* Pass 40: compare pages use the site's standard button size (the hero .op-cta: 48 px tall, 24 px sides, 15 px text). Covers the hero "Try Fill free", the closing "See the product" (also the closing CTA elsewhere) and "Talk to Fredrik". */
 html body .cmp-btn-primary,html body .sec-btn-pill,html body:has(.cmp-btn-primary) .cta-2{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;height:48px!important;min-height:48px!important;padding:0 24px!important;font-size:15px!important;line-height:1!important}
+/* Pass 41: blog post tag pill + BLOG label. The tag list is an old Webflow row (.w-row), whose ::before/::after spacers became flex items and pushed the first tag 8 px right; the tag's base class stacks its text top-down, so the text sat at the top of the 28 px pill; the BLOG label is a fixed 80 px box with its text centred, so it started right of the title. */
+.single-blog-post .collection-list-3::before,.single-blog-post .collection-list-3::after{display:none!important;content:none!important}
+.single-blog-post .collection-item-2>*{justify-content:center!important}
+.single-blog-post .category-blog.hero{width:auto!important;margin-left:0!important;margin-right:0!important;justify-content:flex-start!important;text-align:left!important}
