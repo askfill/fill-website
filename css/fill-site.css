@@ -640,3 +640,5 @@ html body .cmp-btn-primary,html body .sec-btn-pill,html body:has(.cmp-btn-primar
 .single-blog-post .category-blog.hero{width:auto!important;margin-left:0!important;margin-right:0!important;justify-content:flex-start!important;text-align:left!important}
 /* Pass 42: blog cards. The card link around the picture and the category chip (Advice / Blog) took Webflow's default link underline, which showed under the chip text. */
 html body a.link-image-blog{text-decoration:none}
+/* Pass 43: blog cards. Swedish posts (Language field = sv, bound to data-lang on the card link) get "· SV" after the category chip text, so the blog list shows which posts are in Swedish. */
+html body a.link-image-blog[data-lang="sv"] .category-blog::after{content:"\00a0\00b7\00a0SV";letter-spacing:.04em}
