@@ -1232,3 +1232,63 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
+/* ===== blog list (Pass 45, 12 Dec 2026) =====
+   On the blog list page: featured card from the post whose CMS "Featured words" is set, an "All posts" bar with
+   a topic select and a language switch, and a topic + read time line on every card. Card data comes from
+   data-topic / data-read / data-lang / data-author / data-words on .block-blog (bound in Webflow). */
+(function(){
+  function go(){
+    var list=document.querySelector('.section-blog .collection-list-large');
+    if(!list||list.getAttribute('data-fb'))return;
+    list.setAttribute('data-fb','1');
+    var items=[].slice.call(list.children).filter(function(n){return n.classList.contains('collection-item');});
+    if(!items.length)return;
+    function d(it){var b=it.querySelector('.block-blog');return b?b.dataset:{};}
+    function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+    function pills(x){return (x.topic?'<span class="fb-pill">'+esc(x.topic)+'</span>':'')+(x.lang==='sv'?'<span class="fb-pill fb-lang">Svenska</span>':'')+(x.read?'<span class="fb-read">'+esc(x.read)+'</span>':'');}
+    items.forEach(function(it){
+      var h=it.querySelector('.link-heading-blog');if(!h)return;
+      var m=document.createElement('div');m.className='fb-meta';m.innerHTML=pills(d(it));h.parentNode.insertBefore(m,h);
+    });
+    var wrap=list.closest('.collection-list-wrapper-large')||list;
+    var feat=items.filter(function(it){return d(it).words;})[0];
+    if(feat){
+      var x=d(feat),a=feat.querySelector('a.link-heading-blog')||feat.querySelector('a'),img=feat.querySelector('img'),h3=feat.querySelector('h3');
+      var w=String(x.words).split('/').map(function(s){return s.trim();}).filter(Boolean).slice(0,2);
+      var ini=String(x.author||'').split(/\s+/).filter(Boolean).map(function(s){return s.charAt(0);}).join('').slice(0,2);
+      var sec=document.createElement('section');sec.className='fb-featured-wrap';sec.setAttribute('aria-label','Featured post');
+      sec.innerHTML='<div class="fb-label"><span class="fb-dot" aria-hidden="true"></span>Featured</div>'+
+        '<a class="fb-featured" href="'+esc(a&&a.getAttribute('href'))+'"><div class="fb-f-text"><div class="fb-pills">'+pills(x)+'</div>'+
+        '<h2 class="fb-f-title">'+esc(h3&&h3.textContent)+'</h2>'+
+        (x.author?'<div class="fb-f-foot"><span class="fb-av" aria-hidden="true">'+esc(ini)+'</span><span>'+esc(x.author)+'</span></div>':'')+
+        '</div><div class="fb-f-media"><img src="'+esc(img&&(img.currentSrc||img.src))+'" alt="'+esc(img&&img.alt)+'" loading="eager">'+
+        (w.length?'<div class="fb-words" aria-hidden="true">'+w.map(function(s){return '<span>'+esc(s)+'</span>';}).join('')+'</div>':'')+'</div></a>';
+      wrap.parentNode.insertBefore(sec,wrap);
+      feat.setAttribute('data-fb-featured','1');feat.classList.add('fb-hide');
+    }
+    var topics=[];items.forEach(function(it){var t=d(it).topic;if(t&&topics.indexOf(t)<0)topics.push(t);});topics.sort();
+    var bar=document.createElement('div');bar.className='fb-bar';
+    bar.innerHTML='<h2 class="fb-h">All posts</h2><div class="fb-ctrls"><label class="fb-sr" for="fb-topic">Topic</label>'+
+      '<select id="fb-topic" class="fb-select"><option value="">All topics</option>'+topics.map(function(t){return '<option>'+esc(t)+'</option>';}).join('')+'</select>'+
+      '<div class="fb-seg" role="group" aria-label="Language"><button type="button" data-l="" aria-pressed="true">All</button><button type="button" data-l="en" aria-pressed="false">English</button><button type="button" data-l="sv" aria-pressed="false">Svenska</button></div></div>';
+    wrap.parentNode.insertBefore(bar,wrap);
+    var none=document.createElement('p');none.className='fb-none';none.hidden=true;none.innerHTML='No posts match these filters. <button type="button">Show all posts</button>';
+    wrap.parentNode.insertBefore(none,wrap.nextSibling);
+    var sel=bar.querySelector('select'),btns=[].slice.call(bar.querySelectorAll('.fb-seg button')),lang='';
+    function apply(){
+      var tp=sel.value,n=0;
+      items.forEach(function(it){
+        if(it.getAttribute('data-fb-featured'))return;
+        var x=d(it),ok=(!tp||x.topic===tp)&&(!lang||x.lang===lang);
+        it.classList.toggle('fb-hide',!ok);
+        if(ok){n++;var b=it.querySelector('.block-blog');if(b){b.style.opacity='1';b.style.transform='none';}}
+      });
+      none.hidden=n>0;
+    }
+    sel.addEventListener('change',apply);
+    btns.forEach(function(b){b.addEventListener('click',function(){lang=b.getAttribute('data-l');btns.forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false');});apply();});});
+    none.querySelector('button').addEventListener('click',function(){sel.value='';btns[0].click();});
+    list.classList.add('fb-on');
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();

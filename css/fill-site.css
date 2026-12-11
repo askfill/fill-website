@@ -644,3 +644,41 @@ html body a.link-image-blog{text-decoration:none}
 html body a.link-image-blog[data-lang="sv"] .category-blog::after{content:"\00a0\00b7\00a0SV";letter-spacing:.04em}
 /* Pass 44: blog list. A site-wide typography embed gives the first blog card a "featured" title size (--sdt-feat, 30-36 px), but the first card is the same width as the rest, so its title just looked too big. Same card size for all. */
 html body .collection-list-large>.collection-item:first-child h3.heading-blog.heading-blog.heading-blog{font-size:var(--sdt-card)!important;line-height:1.25!important;letter-spacing:-.01em!important}
+/* Pass 45: blog list, Omnea-style in Fill's look (12 Dec 2026). js/fill-site.js part "blog list" builds a featured card (the post with "Featured words" in the CMS), an "All posts" bar with a topic select and an All / English / Svenska switch, and a topic + read time line on each card. Cards: 3 columns, 16:10 covers, the old Advice/Blog chip hidden on the list. */
+.fb-featured-wrap{margin:8px 0 64px}
+.fb-label{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1;color:#55534f;margin:0 0 14px}
+.fb-dot{width:8px;height:8px;border-radius:50%;background:#3E63E6;flex:none}
+a.fb-featured{display:grid;grid-template-columns:5fr 7fr;min-height:420px;border-radius:16px;overflow:hidden;background:#fff;color:#111;text-decoration:none;border:1px solid rgba(17,17,17,.08)}
+.fb-f-text{display:flex;flex-direction:column;padding:36px 36px 32px}
+.fb-pills,.fb-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fb-pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:8px;background:rgba(62,99,230,.10);color:#1B2A8C;font-size:13px;line-height:1;white-space:nowrap}
+.fb-pill.fb-lang{background:#EDECEA;color:#3a3936}
+.fb-read{font-size:13px;line-height:1;color:#6b6963;white-space:nowrap}
+.fb-f-title{font-family:"Recoletaalt Medium","Recoleta Alt",Georgia,serif;font-weight:500;font-size:38px;line-height:1.12;letter-spacing:-.01em;margin:24px 0 0;color:#111}
+.fb-f-foot{margin-top:auto;padding-top:32px;display:flex;align-items:center;gap:12px;font-size:14px;color:#111}
+.fb-av{width:36px;height:36px;border-radius:50%;background:#0B1240;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;letter-spacing:.02em;flex:none}
+.fb-f-media{position:relative;min-height:420px;background:#0B1240}
+.fb-f-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+a.fb-featured:hover .fb-f-media img{transform:scale(1.02)}
+a.fb-featured:focus-visible{outline:2px solid #3E63E6;outline-offset:3px}
+.fb-words{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 44px;color:#fff;font-family:"Recoletaalt Medium","Recoleta Alt",Georgia,serif;font-weight:500;font-size:76px;line-height:1;letter-spacing:-.02em;text-shadow:0 2px 28px rgba(11,18,64,.35);pointer-events:none}
+.fb-words span:nth-child(2){align-self:flex-end}
+.fb-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 28px}
+.fb-h{font-family:"Recoletaalt Medium","Recoleta Alt",Georgia,serif;font-weight:500;font-size:30px;line-height:1.1;margin:0;color:#111}
+.fb-ctrls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fb-select{height:36px;border-radius:12px;border:1px solid rgba(17,17,17,.15);padding:0 34px 0 12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;-webkit-appearance:none;appearance:none;font:inherit;font-size:14px;color:#111;cursor:pointer}
+.fb-seg{display:inline-flex;height:36px;padding:3px;border-radius:12px;background:#EDECEA}
+.fb-seg button{border:0;background:transparent;padding:0 12px;border-radius:9px;font:inherit;font-size:14px;color:#3a3936;cursor:pointer}
+.fb-seg button[aria-pressed="true"]{background:#fff;color:#111;box-shadow:0 1px 2px rgba(17,17,17,.08)}
+.fb-select:focus-visible,.fb-seg button:focus-visible{outline:2px solid #3E63E6;outline-offset:2px}
+.fb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fb-none{margin:8px 0 0;font-size:16px;color:#55534f}
+.fb-none button{border:0;background:none;padding:0;font:inherit;color:#111;text-decoration:underline;cursor:pointer}
+html body .section-blog .collection-list-large.fb-on{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:48px 28px!important}
+html body .section-blog .collection-list-large.fb-on>.collection-item{grid-area:auto!important}
+html body .section-blog .collection-list-large.fb-on>.collection-item.fb-hide{display:none!important}
+html body .section-blog .collection-list-large.fb-on .image-blog{aspect-ratio:16/10;height:auto!important;width:100%;object-fit:cover}
+html body .section-blog .collection-list-large.fb-on .category-blog{display:none!important}
+html body .section-blog .collection-list-large.fb-on .fb-meta{margin:16px 0 10px}
+@media (max-width:991px){a.fb-featured{grid-template-columns:1fr}.fb-f-media{min-height:300px;order:-1}.fb-words{font-size:60px}html body .section-blog .collection-list-large.fb-on{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:767px){.fb-f-text{padding:24px 20px 24px}.fb-f-title{font-size:28px}.fb-f-media{min-height:240px}.fb-words{font-size:46px;padding:0 24px}.fb-h{font-size:24px}html body .section-blog .collection-list-large.fb-on{grid-template-columns:1fr!important;gap:40px!important}}
