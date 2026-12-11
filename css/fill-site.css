@@ -682,3 +682,6 @@ html body .section-blog .collection-list-large.fb-on .category-blog{display:none
 html body .section-blog .collection-list-large.fb-on .fb-meta{margin:16px 0 10px}
 @media (max-width:991px){a.fb-featured{grid-template-columns:1fr}.fb-f-media{min-height:300px;order:-1}.fb-words{font-size:60px}html body .section-blog .collection-list-large.fb-on{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media (max-width:767px){.fb-f-text{padding:24px 20px 24px}.fb-f-title{font-size:28px}.fb-f-media{min-height:240px}.fb-words{font-size:46px;padding:0 24px}.fb-h{font-size:24px}html body .section-blog .collection-list-large.fb-on{grid-template-columns:1fr!important;gap:40px!important}}
+/* Pass 46: blog list. The blog content column centres its children, so the "All posts" bar shrank to its contents and sat in the middle. Full width; smaller gap under the featured card on phones. */
+.fb-featured-wrap,.fb-bar,.fb-none{width:100%;align-self:stretch;box-sizing:border-box}
+@media (max-width:767px){.fb-featured-wrap{margin-bottom:40px}}
