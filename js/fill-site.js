@@ -1238,6 +1238,8 @@
    data-topic / data-read / data-lang / data-author / data-words on .block-blog (bound in Webflow). */
 (function(){
   function go(){
+    /* Blog list only: the changelog and other pages reuse the same Webflow classes. */
+    if(!/^\/(insights\/)?blog\/?$/.test(location.pathname))return;
     var list=document.querySelector('.section-blog .collection-list-large');
     if(!list||list.getAttribute('data-fb'))return;
     list.setAttribute('data-fb','1');
