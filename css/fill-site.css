@@ -711,3 +711,10 @@ html.fp-on .section-blog a.link-block-14:hover h2.heading-205{text-decoration:un
 html.fp-on .fb-f-media.fp-media{aspect-ratio:16/9;min-height:0}
 @media (max-width:991px){html.fp-on .section-blog .w-dyn-items.w-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:767px){html.fp-on .section-8 h1.f-h3-heading-4{font-size:36px}html.fp-on .section-8 .f-paragraph-large-9{font-size:16px}html.fp-on .section-blog .w-dyn-items.w-row{grid-template-columns:1fr;gap:40px}html.fp-on .section-blog h2.heading-207{font-size:24px}}
+/* Pass 48: podcast page fixes. An older pass forces episode titles to 18 px grey DM Sans with !important, so Pass 47's serif titles and the grey guest name did not show; "Listen on" sat left; 120 px gap between hero and the latest episode. */
+html.fp-on body .section-blog h2.heading-205.heading-205{font-family:"Recoletaalt Medium","Recoleta Alt",Georgia,serif!important;font-weight:500!important;font-size:22px!important;line-height:1.25!important;letter-spacing:-.01em!important;color:#111!important;margin:12px 0 0!important}
+html.fp-on body .section-blog .text-block-214.name{font-size:13px!important;font-weight:400!important;line-height:1.2!important;color:#6b6963!important}
+html.fp-on .section-8 p.links{text-align:center!important}
+html.fp-on .section-8{margin-bottom:0!important}
+html.fp-on .section-blog{margin-top:24px!important}
+@media (max-width:767px){html.fp-on body .section-blog h2.heading-205.heading-205{font-size:20px!important}}
