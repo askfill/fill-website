@@ -1293,3 +1293,27 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
+/* ===== podcast list (Pass 47, 12 Dec 2026) =====
+   On /insights/podcast only: newest episode as a "Latest episode" card above the grid (same .fb-* look as the blog),
+   and "All episodes" moved into the content column. */
+(function(){
+  function go(){
+    if(!/^\/insights\/podcast\/?$/.test(location.pathname))return;
+    var sec=document.querySelector('.section-blog');if(!sec||sec.getAttribute('data-fp'))return;sec.setAttribute('data-fp','1');
+    var content=sec.querySelector('.content'),h=sec.querySelector('h2.heading-207,h1.heading-207');
+    var first=sec.querySelector('.w-dyn-items>.w-dyn-item');if(!content||!first)return;
+    function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+    function txt(el,s){var n=el.querySelector(s);return n?n.textContent.trim():'';}
+    var a=first.querySelector('a'),img=first.querySelector('img'),name=txt(first,'.text-block-214'),co=txt(first,'.text-block-216'),title=txt(first,'.heading-205');
+    var f=document.createElement('section');f.className='fb-featured-wrap';f.setAttribute('aria-label','Latest episode');
+    f.innerHTML='<div class="fb-label"><span class="fb-dot" aria-hidden="true"></span>Latest episode</div>'+
+      '<a class="fb-featured" href="'+esc(a&&a.getAttribute('href'))+'"><div class="fb-f-text"><div class="fb-pills">'+
+      (co?'<span class="fb-pill">'+esc(co)+'</span>':'')+(name?'<span class="fb-read">'+esc(name)+'</span>':'')+'</div>'+
+      '<h2 class="fb-f-title">'+esc(title)+'</h2><div class="fb-f-foot"><span>Watch or listen</span></div></div>'+
+      '<div class="fb-f-media fp-media"><img src="'+esc(img&&(img.currentSrc||img.src))+'" alt="" loading="eager"></div></a>';
+    content.insertBefore(f,content.firstChild);
+    if(h)content.insertBefore(h,f.nextSibling);
+    first.classList.add('fp-hide');
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();

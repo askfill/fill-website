@@ -685,3 +685,29 @@ html body .section-blog .collection-list-large.fb-on .fb-meta{margin:16px 0 10px
 /* Pass 46: blog list. The blog content column centres its children, so the "All posts" bar shrank to its contents and sat in the middle. Full width; smaller gap under the featured card on phones. */
 .fb-featured-wrap,.fb-bar,.fb-none{width:100%;align-self:stretch;box-sizing:border-box}
 @media (max-width:767px){.fb-featured-wrap{margin-bottom:40px}}
+/* Pass 47: podcast page (/insights/podcast) in the blog list's look. html.fp-on is set by a one-line script in the page head. Centred hero without the big thumbnail, "Latest episode" featured card (built in fill-site.js, reuses .fb-* from Pass 45), "All episodes" as a left-aligned heading, 3-column grid with company pill + guest name above a serif title. */
+html.fp-on .section-8 .f-grid-two-column-4{grid-template-columns:1fr!important;justify-items:center;text-align:center}
+html.fp-on .section-8 .f-grid-two-column-4>.w-layout-blockcontainer{display:none!important}
+html.fp-on .section-8 .f-heading-detail-small-9{font-size:14px;line-height:1.2;letter-spacing:0;text-transform:none;color:#55534f}
+html.fp-on .section-8 h1.f-h3-heading-4{font-family:"Recoletaalt Medium","Recoleta Alt",Georgia,serif;font-weight:500;font-size:48px;line-height:1.1;letter-spacing:-.01em;text-transform:none;color:#111;margin:0}
+html.fp-on .section-8 .f-paragraph-large-9{max-width:640px;margin-left:auto;margin-right:auto;font-size:18px;line-height:1.55;color:#55534f}
+html.fp-on .section-8 p.links{font-size:14px;color:#55534f;margin:28px 0 12px}
+html.fp-on .section-8 .wf-layout-layout{display:flex!important;justify-content:center;gap:16px}
+html.fp-on .section-8 .wf-layout-layout .w-layout-cell{padding:0}
+html.fp-on .section-8 .wf-layout-layout img{width:44px;height:44px;object-fit:contain}
+html.fp-on .section-8 .wf-layout-layout a:focus-visible{outline:2px solid #3E63E6;outline-offset:3px;border-radius:8px}
+html.fp-on .section-blog>.content{width:100%}
+html.fp-on .section-blog h2.heading-207{font-family:"Recoletaalt Medium","Recoleta Alt",Georgia,serif;font-weight:500;font-size:30px;line-height:1.1;text-align:left;color:#111;margin:0 0 28px;width:100%}
+html.fp-on .section-blog .w-dyn-items.w-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 28px;margin:0!important}
+html.fp-on .section-blog .w-dyn-items.w-row::before,html.fp-on .section-blog .w-dyn-items.w-row::after{display:none!important;content:none!important}
+html.fp-on .section-blog .w-dyn-items .w-col{width:auto!important;float:none!important;padding:0!important;min-height:0}
+html.fp-on .section-blog .w-dyn-items .w-col.fp-hide{display:none!important}
+html.fp-on .section-blog a.link-block-14{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;color:#111;text-decoration:none}
+html.fp-on .section-blog .image-148{grid-column:1/-1;width:100%!important;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin:0 0 16px}
+html.fp-on .section-blog .text-block-216{grid-column:1;grid-row:2;display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:8px;background:rgba(62,99,230,.10);color:#1B2A8C;font-size:13px;line-height:1;white-space:nowrap;margin:0}
+html.fp-on .section-blog .text-block-214{grid-column:2;grid-row:2;font-size:13px;line-height:1.2;color:#6b6963;margin:0;font-weight:400}
+html.fp-on .section-blog h2.heading-205{grid-column:1/-1;font-family:"Recoletaalt Medium","Recoleta Alt",Georgia,serif;font-weight:500;font-size:22px;line-height:1.25;letter-spacing:-.01em;color:#111;margin:12px 0 0}
+html.fp-on .section-blog a.link-block-14:hover h2.heading-205{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+html.fp-on .fb-f-media.fp-media{aspect-ratio:16/9;min-height:0}
+@media (max-width:991px){html.fp-on .section-blog .w-dyn-items.w-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:767px){html.fp-on .section-8 h1.f-h3-heading-4{font-size:36px}html.fp-on .section-8 .f-paragraph-large-9{font-size:16px}html.fp-on .section-blog .w-dyn-items.w-row{grid-template-columns:1fr;gap:40px}html.fp-on .section-blog h2.heading-207{font-size:24px}}
