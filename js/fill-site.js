@@ -1108,12 +1108,12 @@
   +'.ja-x{flex:none;border:0;background:none;padding:6px 8px;border-radius:8px;font:inherit;font-size:14px;color:#3E63E6;cursor:pointer}.ja-x:hover{background:#EEF1FD}'
   +'.ja-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}'
   +'.ja-note{margin:4px 0 20px;font-size:13px;line-height:1.5;color:#6B6B78}.ja-note a{color:#14141C;text-decoration:underline;text-underline-offset:2px}'
-  +'.ja-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;height:48px;min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#14141C;color:#fff;font:inherit;font-size:15px;font-weight:500;line-height:1;cursor:pointer;transition:background .15s,transform .15s}'
+  +'.ja-btn{display:flex;width:fit-content;margin-left:auto;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;height:48px;min-height:48px;padding:0 24px;border:0;border-radius:12px;background:#14141C;color:#fff;font:inherit;font-size:15px;font-weight:500;line-height:1;cursor:pointer;transition:background .15s,transform .15s}'
   +'.ja-btn:hover{background:#2A2A35}.ja-btn:active{transform:translateY(1px)}.ja-btn[disabled]{opacity:.6;cursor:default}'
   +'.ja .ja-bl{font-weight:500}.ja-sp{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:ja-spin .8s linear infinite;display:none}.ja-busy .ja-sp{display:block}'
   +'@keyframes ja-spin{to{transform:rotate(360deg)}}'
-  +'.ja-err{margin:12px 0 0;font-size:14px;color:#C2412D;min-height:0}.ja-err:empty{display:none}'
-  +'.ja-test{margin:12px 0 0;font-size:13px;color:#8A8A96}'
+  +'.ja-err{margin:12px 0 0;font-size:14px;color:#C2412D;min-height:0;text-align:right}.ja-err:empty{display:none}'
+  +'.ja-test{margin:12px 0 0;font-size:13px;color:#8A8A96;text-align:right}'
   +'.ja-done{text-align:center;padding:16px 0}.ja-done[hidden]{display:none}'
   +'.ja-ok{width:48px;height:48px;border-radius:50%;background:#3E63E6;display:grid;place-items:center;margin:0 auto 16px}.ja-ok svg{width:22px;height:22px}'
   +'.ja-done h3{margin:0 0 8px;font-family:inherit;font-size:20px;font-weight:500;line-height:1.3;color:#14141C}.ja-done p{margin:0;font-size:15px;line-height:1.5;color:#6B6B78}'
@@ -1232,6 +1232,25 @@
         if(res&&res.ok)finish();else{busy(false);err.textContent=ERR[(res&&res.error)]||ERR.server;}
       }).catch(function(){busy(false);err.textContent=ERR.network;});
     });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+/* ===== careers page: open roles (17 Dec 2026) =====
+   On /careersatfill the "Open roles" heading shows how many roles are listed, counted from the CMS list under it,
+   and each role's "Apply now" link is a ghost button (white hairline on the dark section, 12px corners). */
+(function(){
+  if(!/^\/careersatfill\/?$/.test(location.pathname))return;
+  function go(){
+    var sec=document.getElementById('roles');if(!sec||sec.classList.contains('or-on'))return;
+    sec.classList.add('or-on');
+    if(!document.getElementById('fill-roles-css')){var st=document.createElement('style');st.id='fill-roles-css';
+      st.textContent='#roles a.c-white-link{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.32);background:transparent;color:#fff;font-size:15px;line-height:1;text-decoration:none;white-space:nowrap;transition:background-color .15s,box-shadow .15s}'
+        +'#roles a.c-white-link:hover{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}'
+        +'#roles a.c-white-link:focus-visible{outline:none;box-shadow:inset 0 0 0 1px #fff,0 0 0 3px rgba(143,166,242,.6)}'
+        +'#roles .w-dyn-item .c-body{margin-bottom:0}';
+      document.head.appendChild(st);}
+    var h=sec.querySelector('h2'),n=sec.querySelectorAll('.w-dyn-item').length;
+    if(h&&n&&/^\s*Open roles\s*$/i.test(h.textContent))h.textContent='Open roles ('+n+')';
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
