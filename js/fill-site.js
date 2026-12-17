@@ -1077,7 +1077,8 @@
    Drive folder, a row goes into the "Fill applications inbox" sheet, and the hiring channel in Slack gets a short
    note. Nothing is stored at Webflow. If APPLY_URL is emptied the form runs in test mode and sends nothing.
    Live on fill.work since 19 Nov 2026. Since 7 Dec 2026 the spontaneous application also asks which department
-   (Product, Growth or Operations); a named role already says it, so its page skips the question. */
+   (Product, Growth or Operations); a named role already says it, so its page skips the question. Since 17 Dec 2026
+   every job page also asks "Where are you based?" (free text, required), sent as "location". */
 (function(){
   if(!/^\/job-board\//.test(location.pathname))return;
   var APPLY_URL='https://script.google.com/macros/s/AKfycbwFfERHFxCUJFS0xFvmp1kXlJKdyQzUigOoNf_JfJkJEJZVkzU5TZ9jCEQnhenRyhc/exec';
@@ -1134,7 +1135,7 @@
     ['Operations','Run the company behind the product: finance, HR and legal, from budgets and contracts to hiring and compliance.']];
   var FILE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>';
   var OK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7.5"/></svg>';
-  var ERR={invalid:'Check your name and email address.',linkedin:'That doesn\'t look like a LinkedIn profile link.',too_big:'Your CV is over 10 MB. Try a smaller PDF.',not_pdf:'Your CV needs to be a PDF.',department:'Choose a department.',server:'Something went wrong on our side. Please try again in a minute.',network:'We couldn\'t reach our inbox. Check your connection and try again.'};
+  var ERR={invalid:'Check your name and email address.',linkedin:'That doesn\'t look like a LinkedIn profile link.',too_big:'Your CV is over 10 MB. Try a smaller PDF.',not_pdf:'Your CV needs to be a PDF.',department:'Choose a department.',location:'Tell us where you are based.',server:'Something went wrong on our side. Please try again in a minute.',network:'We couldn\'t reach our inbox. Check your connection and try again.'};
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 
   function go(){
@@ -1153,6 +1154,7 @@
       +deptHtml
       +'<div class="ja-row"><label class="ja-f"><span class="ja-l">Name</span><input type="text" name="name" autocomplete="name" required maxlength="120"></label>'
       +'<label class="ja-f"><span class="ja-l">Email</span><input type="email" name="email" autocomplete="email" required maxlength="200"></label></div>'
+      +'<label class="ja-f"><span class="ja-l">Where are you based?</span><input type="text" name="location" autocomplete="address-level2" required maxlength="120" placeholder="City and country, for example Uppsala, Sweden"></label>'
       +'<label class="ja-f"><span class="ja-l">LinkedIn profile <small>(optional if you add a CV)</small></span><input type="url" name="linkedin" inputmode="url" placeholder="linkedin.com/in/your-name" maxlength="300"></label>'
       +'<div class="ja-f"><span class="ja-l" id="ja-cvl">CV <small>(optional if you add LinkedIn)</small></span><label class="ja-drop" aria-labelledby="ja-cvl"><input type="file" name="cv" accept="application/pdf,.pdf"><span class="ja-ic">'+FILE+'</span><span class="ja-dt"><b>Add your CV</b><span>PDF, up to 10 MB. Drop it here or choose a file.</span></span></label></div>'
       +'<label class="ja-f"><span class="ja-l">What would you like to work on? <small>(optional)</small></span><textarea name="message" rows="4" maxlength="3000"></textarea></label>'
@@ -1200,10 +1202,11 @@
 
     function bad(el,msg){el.setAttribute('aria-invalid','true');err.textContent=msg;el.focus();return false;}
     function valid(){
-      [f.name,f.email,f.linkedin].forEach(function(el){el.removeAttribute('aria-invalid');});
+      [f.name,f.email,f.location,f.linkedin].forEach(function(el){el.removeAttribute('aria-invalid');});
       if(dep){dep.removeAttribute('aria-invalid');if(!chosenDept()){dep.setAttribute('aria-invalid','true');err.textContent=ERR.department;dep.querySelector('input').focus();return false;}}
       if(!f.name.value.trim())return bad(f.name,'Add your name.');
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value.trim()))return bad(f.email,'Add an email address we can reply to.');
+      if(!f.location.value.trim())return bad(f.location,ERR.location);
       var li=f.linkedin.value.trim();if(li&&!/^https?:\/\//i.test(li)){li='https://'+li.replace(/^\/+/,'');f.linkedin.value=li;}
       if(li&&!/^https?:\/\/([a-z]{2,3}\.)?linkedin\.com\//i.test(li))return bad(f.linkedin,ERR.linkedin);
       if(!li&&!cv)return bad(f.linkedin,'Add your CV or a LinkedIn link, so we can see your experience.');
@@ -1222,7 +1225,7 @@
       if(btn.disabled||!valid())return;
       busy(true);
       (cv?read(cv):Promise.resolve('')).then(function(b64){
-        var body={role:role,department:chosenDept(),page:location.href,name:f.name.value.trim(),email:f.email.value.trim(),linkedin:f.linkedin.value.trim(),message:f.message.value.trim(),website:f.website.value,started:started,cv:cv?{name:cv.name,data:b64}:null};
+        var body={role:role,department:chosenDept(),page:location.href,name:f.name.value.trim(),email:f.email.value.trim(),location:f.location.value.trim(),linkedin:f.linkedin.value.trim(),message:f.message.value.trim(),website:f.website.value,started:started,cv:cv?{name:cv.name,data:b64}:null};
         if(!APPLY_URL){console.info('[apply] test mode, nothing sent',{role:body.role,name:body.name,cv:cv?cv.name:null});return new Promise(function(r){setTimeout(function(){r({ok:true});},900);});}
         return fetch(APPLY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),redirect:'follow'}).then(function(r){return r.json();});
       }).then(function(res){
