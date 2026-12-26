@@ -821,3 +821,84 @@ html.fp-on .section-blog{margin-top:24px!important}
   .fill-request li span{color:#595960;font-size:14px}
   .fill-result span{font-size:13px;font-weight:500;color:#2445a9;background:#eef2ff;border-radius:20px;padding:3px 9px}
 }
+
+/* Keep every dropdown reachable while the consent dialog is open. */
+@media (min-width:992px){
+  html body:has(.cc-window.cc-floating:not(.cc-invisible)) .nav-v2 .mn-panel{
+    max-height:calc(100vh - var(--nav-v2-h,64px) - var(--fill-consent-height,0px) - 24px);
+    max-height:calc(100dvh - var(--nav-v2-h,64px) - var(--fill-consent-height,0px) - 24px);
+    overflow-y:auto;overscroll-behavior:contain
+  }
+}
+.nav-v2.is-open :is(button,a):focus-visible{outline:2px solid #3354c5!important;outline-offset:-3px}
+.op:not(.night) .op-box .dr-t,.op:not(.night) .op-box .dr-t+.st-c{translate:0 var(--fill-intro-shift,0px)}
+.op:not(.night) .op-stage.fill-short-intro .dr-cta{top:var(--fill-intro-button)!important}
+@media(min-width:768px) and (max-width:991px) and (max-height:520px){
+  body:has(.cc-window.cc-floating:not(.cc-invisible)) .op-stage .dr-cta{translate:calc(25vw - 20px) 0}
+}
+
+/* Agent descriptions keep the timeline of their scene, with full-size type. */
+.fill-agent-skip{display:none}
+.fill-agent-list{scroll-margin-top:76px}
+@media(max-width:991px){
+  .op.night .op-stage>.fill-agent-demo.fill-with-skip{left:calc(50% - 73px)}
+  .op.night .fill-agent-skip:not([hidden]){
+    display:inline-flex;align-items:center;justify-content:center;position:absolute;z-index:2;
+    left:calc(50% + 5px);height:48px;width:137px;border:1px solid #ffffff99;
+    border-radius:12px;background:#0d0e17;color:white;text-decoration:none;
+    font:500 15px/1 "DM Sans",system-ui,sans-serif
+  }
+  .op.night .fill-agent-skip:focus-visible{outline:3px solid #aac5ff;outline-offset:3px}
+  html body .op.night .op-stage .op-box :is(.ad,.rsx){
+    left:var(--fill-caption-left)!important;top:var(--fill-caption-top)!important;
+    width:var(--fill-caption-width)!important;transform-origin:top left;scale:var(--fill-caption-scale);
+    text-align:center;z-index:5
+  }
+  .op.night .op-box .alist{left:50%!important;margin-left:-320px}
+  html body .op.night .op-box :is(.ad,.rsx) .rs-k{
+    color:#b5c3ff!important;font:500 14px/1.35 "DM Sans",system-ui,sans-serif!important;margin:0 0 6px
+  }
+  html body .op.night .op-stage .op-box :is(.ad,.rsx) p{
+    width:auto!important;margin:0!important;color:#fff!important;letter-spacing:normal!important;
+    font:500 16px/1.38 "DM Sans",system-ui,sans-serif!important;text-align:center
+  }
+}
+
+.fill-bid-question{display:none}
+[data-rv] .rv-w td button:focus-visible{outline:2px solid #3354c5!important;outline-offset:-3px}
+@media(max-width:767px){
+  [data-rv] .fill-bid-question{
+    display:flex;flex-direction:column;gap:6px;margin:6px 16px 14px;
+    font:500 14px/1.35 "DM Sans",system-ui,sans-serif;color:#383735
+  }
+  .fill-bid-question select{
+    display:block;box-sizing:border-box;min-width:0;width:100%;height:44px;
+    padding:0 10px;border:1px solid #bdbab6;border-radius:10px;
+    font:400 16px/1.25 "DM Sans",system-ui,sans-serif;color:#191917;background:#fff
+  }
+  [data-rv] .rv-w .rv{width:100%!important;min-width:0!important;table-layout:fixed}
+  [data-rv] .rv-w .rv :is(.fill-bid-away,.n,.z){display:none!important}
+  [data-rv] .rv-w .rv :is(th,td){
+    position:static!important;min-width:0!important;width:auto!important;white-space:normal!important;
+    overflow-wrap:anywhere;line-height:1.35!important
+  }
+  [data-rv] .rv-w .rv th.s{width:38%!important;padding-inline:10px!important}
+  [data-rv] .rv-w .rv td button,[data-rv] .rv-w .rv td button span{
+    min-width:0!important;max-width:100%;height:auto!important;white-space:normal!important;
+    text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.35!important
+  }
+  [data-rv] .rv-w .rv td button{width:100%;min-height:58px;padding:10px!important;flex-wrap:wrap}
+}
+
+.fsc .fill-sample{color:#595752;font-size:14px;line-height:1.35}
+.fsc .fill-sample[hidden],.fsc .fill-estimate{display:none}
+@media(max-width:767px){
+  .fsc .fill-estimate{
+    display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-self:start;
+    position:sticky;top:68px;z-index:3;order:0;
+    background:#171716;color:white;border-radius:12px;padding:10px 12px;
+    font:400 13px/1.35 "DM Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums
+  }
+  html body .fsc .fill-estimate strong{color:#fff!important;text-align:right;font-weight:600;overflow-wrap:anywhere}
+  .fsc .fsc-stage :is(input,summary,select){scroll-margin-top:155px}
+}

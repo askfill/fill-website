@@ -204,15 +204,32 @@
     if(!start||!link)return;
     link.classList.add('fill-agent-demo');
     stage.appendChild(link);
+    var list=document.querySelector('section.agf'),skip;
+    if(list){
+      list.id=list.id||'all-agents';
+      list.classList.add('fill-agent-list');
+      list.tabIndex=-1;
+      skip=document.createElement('a');
+      skip.className='fill-agent-skip';
+      skip.textContent='See all agents';
+      skip.href='#'+list.id;
+      skip.addEventListener('click',function(e){e.stopPropagation();});
+      stage.appendChild(skip);
+    }
     var queued=false;
     function place(){
       queued=false;
       var active=Number(getComputedStyle(start).opacity)>.8?start:
                  Number(getComputedStyle(end).opacity)>.8?end:null;
       link.hidden=!active;
+      if(skip){
+        skip.hidden=active!==start;
+        link.classList.toggle('fill-with-skip',!skip.hidden);
+      }
       if(!active)return;
       var gap=innerWidth<540?14:24;
       link.style.top=Math.round(active.getBoundingClientRect().bottom-stage.getBoundingClientRect().top+gap)+'px';
+      if(skip)skip.style.top=link.style.top;
     }
     function schedule(){
       if(!queued){queued=true;requestAnimationFrame(place);}
@@ -707,6 +724,11 @@
   }
   function siteLinks(){
     var path=location.pathname.replace(/\/+$/,'');
+    if(path==='/size/midsize'||path==='/size/enterprises'){
+      document.querySelectorAll('a.cta-2.w-button[href="/book-a-demo"]').forEach(function(link){
+        if(link.textContent.trim()==='Get started')link.textContent='Book a demo';
+      });
+    }
     document.querySelectorAll('a.sec-btn-pill[href="/book-a-demo"]').forEach(function(link){
       if(/^(Request a demo|See the product)$/.test(link.textContent.trim()))link.textContent='Book a demo';
     });
@@ -1444,4 +1466,215 @@
     first.classList.add('fp-hide');
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
+})();
+
+/* Navigation and scaled Webflow scenes. */
+(function(){
+  function mobileMenu(){
+    var nav=document.querySelector('.nav-v2'),toggle=nav&&nav.querySelector('.nav-v2-burger');
+    if(!toggle)return;
+    var media=matchMedia('(max-width:991px)'),opened=false;
+    function open(){return media.matches&&nav.classList.contains('is-open');}
+    function controls(){
+      return Array.from(nav.querySelectorAll('.nav-v2-inner a[href],.nav-v2-inner button')).filter(function(e){
+        return e.tabIndex>=0&&!e.disabled&&e.getClientRects().length&&getComputedStyle(e).visibility==='visible';
+      });
+    }
+    function sync(){
+      if(opened===open())return;
+      opened=open();
+      if(opened){
+        var first=controls().find(function(e){return e.closest('.nav-v2-links');});
+        (first||toggle).focus({preventScroll:true});
+      }else if(media.matches&&nav.contains(document.activeElement))toggle.focus({preventScroll:true});
+    }
+    new MutationObserver(sync).observe(nav,{attributes:true,attributeFilter:['class']});
+    media.addEventListener('change',sync);
+    document.addEventListener('keydown',function(e){
+      if(!open()||e.altKey||e.ctrlKey||e.metaKey)return;
+      if(e.key==='Escape'){
+        e.preventDefault();e.stopImmediatePropagation();
+        toggle.click();toggle.focus({preventScroll:true});
+      }else if(e.key==='Tab'&&nav.contains(document.activeElement)){
+        var items=controls(),i=items.indexOf(document.activeElement);
+        if(!items.length)return;
+        e.preventDefault();
+        items[(i+(e.shiftKey?-1:1)+items.length)%items.length].focus();
+      }
+    },true);
+  }
+
+  function scenes(){
+    var stage=document.querySelector('.op .op-stage'),box=stage&&stage.querySelector('.op-box');
+    if(!box)return;
+    var title=box.querySelector('.dr-t'),nav=document.querySelector('.nav-v2');
+    var agents=box.querySelector('.alist');
+    if(!title&&!agents)return;
+    function fit(){
+      var rect=box.getBoundingClientRect(),area=stage.getBoundingClientRect();
+      var scale=rect.width/box.offsetWidth;
+      if(!scale)return;
+      if(title){
+        // Measure the box, independent of the text's scroll animation.
+        var y=rect.top-area.top+title.offsetTop*scale;
+        var safe=(nav?nav.offsetHeight:64)+12;
+        var move=Math.max(0,safe-y);
+        stage.classList.toggle('fill-short-intro',move>0);
+        stage.style.setProperty('--fill-intro-shift',move/scale+'px');
+        stage.style.setProperty('--fill-intro-button',safe+title.offsetHeight*scale+18+'px');
+      }
+      if(agents){
+        // The illustration scales down to 27% on phones. Undo only the text scale.
+        var w=Math.min(470,area.width-40);
+        var yCaption=Math.min(rect.bottom-area.top+20,area.height-120);
+        box.style.setProperty('--fill-caption-scale',1/scale);
+        box.style.setProperty('--fill-caption-width',w+'px');
+        box.style.setProperty('--fill-caption-left',(area.width/2-w/2-rect.left+area.left)/scale+'px');
+        box.style.setProperty('--fill-caption-top',(yCaption+area.top-rect.top)/scale+'px');
+      }
+    }
+    function schedule(){requestAnimationFrame(fit);}
+    fit();
+    addEventListener('resize',schedule);
+    addEventListener('load',schedule);
+    if(document.fonts)document.fonts.ready.then(schedule);
+    if(window.ResizeObserver)new ResizeObserver(schedule).observe(stage);
+  }
+
+  function start(){
+    mobileMenu();
+    scenes();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+
+/* Keep the original cells and their source popovers. The playbook owns which
+   questions are included. On narrow screens show one of those at a time. */
+(function(){
+  function compare(root){
+    var wrap=root.querySelector('.rv-w'),table=wrap&&wrap.querySelector('table.rv');
+    if(!table||!table.tHead||!table.tBodies.length)return;
+    var media=matchMedia('(max-width:767px)');
+    var questions=Array.from(table.tHead.querySelectorAll('th[data-g]'));
+    var rows=Array.from(table.tBodies[0].rows);
+    if(!questions.length||!rows.length)return;
+    var picker=document.createElement('label'),select=document.createElement('select');
+    picker.className='fill-bid-question';
+    picker.append('Question',select);
+    wrap.before(picker);
+    wrap.removeAttribute('tabindex');
+    var current,available;
+    function answer(r,c){return rows[r].cells[c.cellIndex].querySelector('button');}
+    function focusCell(button){
+      if(current)current.tabIndex=-1;
+      current=button;
+      if(button)button.tabIndex=0;
+    }
+    function show(){
+      var col=available.find(function(c){return c.cellIndex===Number(select.value);});
+      if(!col)return;
+      questions.forEach(function(c){
+        var hide=media.matches&&c!==col;
+        c.classList.toggle('fill-bid-away',hide);
+        rows.forEach(function(row){row.cells[c.cellIndex].classList.toggle('fill-bid-away',hide);});
+      });
+      if(media.matches)wrap.scrollLeft=0;
+      if(!current||!current.offsetWidth)focusCell(answer(0,col));
+    }
+    function refresh(){
+      var value=select.value;
+      available=questions.filter(function(c){return !c.hidden;});
+      select.replaceChildren();
+      available.forEach(function(c){select.add(new Option(c.textContent.trim(),c.cellIndex));});
+      if(available.some(function(c){return String(c.cellIndex)===value;}))select.value=value;
+      show();
+    }
+    function close(){
+      var button=root.querySelector('.rv-c:not([hidden]) .rv-x');
+      if(button)button.click();
+    }
+    select.addEventListener('change',function(){close();show();});
+    table.querySelectorAll('td button').forEach(function(b){b.tabIndex=-1;});
+    table.addEventListener('focusin',function(e){
+      var b=e.target.closest('td button');
+      if(!b)return;
+      focusCell(b);
+      var left=b.closest('tr').querySelector('th.s').getBoundingClientRect().right;
+      var rect=b.getBoundingClientRect(),right=wrap.getBoundingClientRect().right;
+      if(rect.left<left)wrap.scrollLeft+=rect.left-left-3;
+      else if(rect.right>right)wrap.scrollLeft+=rect.right-right+3;
+    });
+    table.addEventListener('keydown',function(e){
+      var b=e.target.closest('td button');
+      if(!b||e.altKey||e.ctrlKey||e.metaKey)return;
+      var row=b.closest('tr').sectionRowIndex;
+      var col=available.findIndex(function(c){return c.cellIndex===b.closest('td').cellIndex;});
+      if(e.key==='ArrowRight')col++;
+      else if(e.key==='ArrowLeft')col--;
+      else if(e.key==='ArrowDown')row++;
+      else if(e.key==='ArrowUp')row--;
+      else return;
+      e.preventDefault();
+      if(row<0||row>=rows.length||col<0||col>=available.length)return;
+      close();
+      select.value=String(available[col].cellIndex);
+      show();
+      answer(row,available[col]).focus();
+    });
+    var observer=new MutationObserver(refresh);
+    observer.observe(table.tHead,{attributes:true,subtree:true,attributeFilter:['hidden']});
+    media.addEventListener('change',refresh);
+    refresh();
+  }
+  function start(){document.querySelectorAll('[data-rv]').forEach(compare);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+
+/* The calculator owns the maths, validation and live announcements. Mirror
+   the formatted results and send keyboard steps through its text inputs. */
+(function(){
+  function calculator(){
+    var stage=document.querySelector('.fsc-stage'),output=document.getElementById('fsc-out');
+    if(!stage||!output)return;
+    function field(name){return document.getElementById('fsc-'+name);}
+    var note=document.createElement('span');
+    note.className='fill-sample';
+    note.textContent='Example using sample values';
+    output.prepend(note);
+    var bar=document.createElement('div');
+    bar.className='fill-estimate';
+    bar.setAttribute('aria-hidden','true');
+    bar.innerHTML='<span>Potential savings a year</span><strong></strong><span>Hours saved</span><strong></strong>';
+    var figures=bar.querySelectorAll('strong');
+    stage.insertBefore(bar,stage.firstElementChild);
+    function display(){
+      figures[0].textContent=field('num').textContent;
+      figures[1].textContent=field('hrs').textContent;
+    }
+    display();
+    var observer=new MutationObserver(display);
+    ['num','hrs'].forEach(function(name){
+      observer.observe(field(name),{childList:true,subtree:true,characterData:true});
+    });
+    function edited(){note.hidden=true;}
+    stage.addEventListener('input',edited);
+    stage.addEventListener('change',edited);
+    ['spend','count'].forEach(function(name){
+      var input=field(name),slider=field(name+'-r');
+      slider.addEventListener('keydown',function(e){
+        if(e.altKey||e.ctrlKey||e.metaKey)return;
+        var dir={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];
+        if(!dir)return;
+        e.preventDefault();
+        var spend=name==='spend',nordic=/^(SEK|NOK|DKK)$/.test(field('cur').value);
+        var step=spend?(nordic?500000:50000):1;
+        var max=spend?4000*step:5000;
+        var amount=Number(input.value.replace(/[^0-9]/g,''))||0;
+        var next=Math.min(max,Math.max(0,amount+dir*step));
+        input.value=next.toLocaleString('en-US');
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+      });
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',calculator);else calculator();
 })();
