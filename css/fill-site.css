@@ -718,3 +718,87 @@ html.fp-on .section-8 p.links{text-align:center!important}
 html.fp-on .section-8{margin-bottom:0!important}
 html.fp-on .section-blog{margin-top:24px!important}
 @media (max-width:767px){html.fp-on body .section-blog h2.heading-205.heading-205{font-size:20px!important}}
+
+/* Shared navigation on the coloured product heroes. Leave the white drawer alone. */
+@media (min-width:992px){
+  html body:has(.cl-hero, .cmh-hero) .nav-v2:not(.sd-nav-dark) .mn-btn{color:#14141c!important}
+  html body.p11-ag .nav-v2 .mn-btn{color:#fff!important}
+  html body.p11-ag .nav-v2 .mn-btn:focus-visible{outline-color:#a6c1ff}
+  html body:has(.cl-hero, .cmh-hero, .op.night) .nav-v2 .mn-chev{opacity:.85}
+}
+.op.night .op-stage>.fill-agent-demo{
+  position:absolute;z-index:2;left:50%;transform:translateX(-50%);white-space:nowrap;
+  font:500 15px/1 "DM Sans",system-ui,sans-serif;text-decoration:none
+}
+.op.night .fill-agent-demo[hidden]{display:none!important}
+.op.night .fill-agent-demo:focus-visible{outline:3px solid #aac5ff;outline-offset:4px}
+.op.night .fill-agent-demo:hover{background:#e8edff}
+@media (max-width:539px){
+  /* Make room for a 48px button above the first animated window. */
+  .op.night .op-box .eyeb,.op.night .op-box .st-c:first-of-type{translate:0 -120px}
+}
+
+/* Keep consent choices clear of left-aligned hero actions and the mobile menu. */
+@media (min-width:768px){
+  body:has(.header .f-logo-button-wrapper.left) .cc-window.cc-floating.cc-left{left:auto;right:16px}
+  body:has(.cc-window.cc-floating:not(.cc-invisible)){--fill-consent-gap:16px}
+}
+@media (max-width:991px){
+  html body .nav-v2.is-open .nav-v2-links{
+    max-height:calc(100vh - var(--nav-v2-h,64px) - var(--fill-consent-height,0px) - var(--fill-consent-gap,0px));
+    max-height:calc(100dvh - var(--nav-v2-h,64px) - var(--fill-consent-height,0px) - var(--fill-consent-gap,0px));
+    overscroll-behavior:contain
+  }
+  .nav-v2.is-open .nav-v2-links>*{flex-shrink:0}
+}
+@media (max-width:767px){
+  html{scroll-padding-bottom:var(--fill-consent-height,0px)}
+  html body .cc-window.cc-floating.cc-bottom{
+    bottom:0;left:0;right:0;width:100%;max-width:none;box-sizing:border-box;
+    padding:14px 18px calc(14px + env(safe-area-inset-bottom));font-size:14px;line-height:20px
+  }
+  html body .cc-window.cc-floating .cc-message{margin-bottom:10px!important}
+  html body .cc-window.cc-floating .cc-btn{font-size:14px;line-height:20px;padding:11px 6px}
+  .header .fh-grid .f-margin-bottom-67:has(>.f-logo-button-wrapper.left){
+    display:flex;flex-direction:column;align-items:flex-start
+  }
+  .header .fh-grid .f-margin-bottom-67>.f-logo-button-wrapper.left{order:-1;margin:0 0 24px}
+  .header .fh-grid .f-margin-bottom-67>.f-paragraph-large-9{order:-2}
+}
+@media (max-width:539px) and (max-height:700px){
+  html body:has(.cc-window:not(.cc-invisible)) .op:not(.night) .op-stage{
+    translate:0 min(0px,calc(100svh - var(--fill-consent-height,0px) - 514px))
+  }
+  html body .cl .cl-hero{padding-top:96px}
+  html body .cl-hero .cl-btns{margin-top:18px}
+}
+
+/* Only the two editorial collections have featured cards. The changelog
+   shares .section-blog and has its own layout. */
+@media (min-width:768px){
+  html body .section-blog:has(.fb-featured-wrap){padding-inline:24px}
+}
+
+/* Source: keep the full Webflow animation mounted for desktop resizing. */
+.fill-request{display:none}
+@media (max-width:991px){
+  html body .cl-stage:has(>.fill-request){
+    height:auto!important;clip-path:none;margin:44px auto 0;padding:16px 24px 24px;
+    background:radial-gradient(ellipse at 50% 80%,#ffcdb7,transparent 67%)
+  }
+  .cl-stage:has(>.fill-request)>.cl-hwin{visibility:hidden;pointer-events:none}
+  .fill-request{
+    display:block;position:relative;max-width:480px;margin:auto;padding:20px;box-sizing:border-box;
+    background:#fff;color:#16161a;border-radius:16px;border:1px solid #e8e7e5;
+    box-shadow:0 0 0 7px #ffffff80,0 16px 36px -18px #24163844;
+    font:400 15px/1.45 "DM Sans",system-ui,sans-serif
+  }
+  .fill-request b{font-size:16px;font-weight:600}
+  .fill-request .fill-brief p{font:inherit;color:#39383d;background:#f6f5f4;border-radius:10px;padding:12px 14px;margin:10px 0 22px}
+  .fill-request ul{list-style:none;padding:0;margin:6px 0 0}
+  .fill-request li,.fill-result{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .fill-request li{padding:10px 0;margin:0;font:inherit;border-top:1px solid #eeedeb}
+  .fill-request li:last-child{padding-bottom:0}
+  .fill-request li span{color:#595960;font-size:14px}
+  .fill-result span{font-size:13px;font-weight:500;color:#2445a9;background:#eef2ff;border-radius:20px;padding:3px 9px}
+}

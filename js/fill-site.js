@@ -42,6 +42,8 @@
   function customers(){
     if(!/^\/customers(-sundown)?$/.test(path))return;
     document.body.classList.add('p11-dark');
+    var demo=document.querySelector('a.sec-btn-pill[href="/book-a-demo"]');
+    if(demo)demo.textContent='Book a demo';
     var nav=document.querySelector('.nav-v2');if(nav){nav.classList.add('sd-nav-dark');nav.style.setProperty('--sd-nav-bg','#0a0a0a');}
     try{dispatchEvent(new Event('scroll'));}catch(e){}
   }
@@ -194,10 +196,44 @@
       else if(!e.isIntersecting&&run){run=false;clearTimeout(tm);cv.classList.remove('mc-open','mc-hover');xReset();at(120,560);}
     });},{threshold:.25}).observe(cv);
   }
+  /* The Webflow animation fades whole scenes with opacity. Keep one full-size
+     link outside the scaled artwork and out of the tab order between scenes. */
+  function agentDemo(){
+    var stage=document.querySelector('.op.night .op-stage');
+    if(!stage)return;
+    var start=stage.querySelector('.op-box .st-c'),end=stage.querySelector('.st-end');
+    var link=end&&end.querySelector('a.op-cta[href="/book-a-demo"]');
+    if(!start||!link)return;
+    link.classList.add('fill-agent-demo');
+    stage.appendChild(link);
+    var queued=false;
+    function place(){
+      queued=false;
+      var active=Number(getComputedStyle(start).opacity)>.8?start:
+                 Number(getComputedStyle(end).opacity)>.8?end:null;
+      link.hidden=!active;
+      if(!active)return;
+      var gap=innerWidth<540?14:24;
+      link.style.top=Math.round(active.getBoundingClientRect().bottom-stage.getBoundingClientRect().top+gap)+'px';
+    }
+    function schedule(){
+      if(!queued){queued=true;requestAnimationFrame(place);}
+    }
+    place();
+    addEventListener('scroll',schedule,{passive:true});
+    addEventListener('resize',schedule);
+    if(document.fonts)document.fonts.ready.then(schedule);
+    if('ResizeObserver' in window){
+      var observer=new ResizeObserver(schedule);
+      observer.observe(start);observer.observe(end);
+    }
+  }
+
   /* 5d. /agents: brand tokens on the page; the agent built in the composer = invoice deviation, not timesheet approval */
   function agentsPage(){
     if(!/^\/agents$/.test(path))return;
     document.body.classList.add('p11-ag');
+    agentDemo();
     document.querySelectorAll('.fw-pop .fw-q span').forEach(function(q){q.textContent='Build an agent that reminds managers to approve invoices that deviate 10 % or more from approved hours';});
     document.querySelectorAll('.fw-pc,.fw-c.fw-new').forEach(function(c){
       var pill=c.querySelector('.fw-p');if(pill){pill.className='fw-p fw-run';pill.innerHTML='<i></i>When an invoice arrives';}
@@ -404,6 +440,20 @@
     document.querySelectorAll('.fx-read .fx-loop').forEach(function(l){if(l.querySelector('.fxth'))return;var d=document.createElement('div');d.className='fxth';d.setAttribute('aria-hidden','true');
       d.innerHTML='<div class="fxth-h">'+I(spark)+'<span class="fxth-l">Thinking</span><span class="fxth-s"></span></div><div class="fxth-b"></div>';l.appendChild(d);});
   }
+  /* A readable version of the same request and shortlist on narrow screens. */
+  function sourcePreview(){
+    if(!/^\/source\/?$/.test(location.pathname))return;
+    var stage=document.querySelector('.cl-hero .cl-stage');
+    if(!stage||stage.querySelector('.fill-request'))return;
+    var preview=document.createElement('div');
+    preview.className='fill-request';
+    preview.innerHTML='<div class="fill-brief"><b>New request</b>'+
+      '<p>A senior backend engineer for payments from 1 Dec, six months, Kotlin a must.</p></div>'+
+      '<div class="fill-result"><b>Shortlist</b><span>3 candidates</span></div>'+
+      '<ul><li>Marie Flossberg<span>Knowit</span></li><li>Omar Haddad<span>Acando</span></li><li>Elin Berg<span>HiQ</span></li></ul>';
+    stage.appendChild(preview);
+  }
+
   /* Pass 21: the /source hero types letter by letter and then thinks out loud, on the hero's own 27 s timeline. */
   function srcHero(){
     var win=document.querySelector('.cl-hwin');if(!win)return;var tx=win.querySelector('.fx-text');var th=win.querySelector('.fxth');if(!tx||!th||tx.classList.contains('fxt-on'))return;
@@ -534,7 +584,7 @@
     g.addEventListener('mouseleave',function(){show(cur);sched();});
     new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){if(!seen||!tm){seen=true;show(cur);sched();}}else halt();});},{threshold:.35}).observe(g);
   }
-  /* /product hero (his pick F): three glass windows fanned, one per job, each playing its own loop: Find types a request, Control grows the timeline and checks the contract,
+  /* /product hero (his pick F): three glass windows fanned, one per job, each playing its own loop: Source types a request, Control grows the timeline and checks the contract,
      Automate logs the agents' morning. Replaces the composer that /source already shows. Only while in view. */
   function productHero(){
     var hw=document.querySelector('.cl.pl-page .cl-stage>.cl-hwin');if(!hw||hw.classList.contains('ph3-on'))return;
@@ -547,7 +597,7 @@
     var log=[['07:00','<b>Timesheet chaser</b> reminded 4 consultants'],['08:12','<b>Invoice match</b> matched Knowit 2214 to 168 h'],['09:30','<b>Supplier follow-up</b> nudged Randstad'],['11:40','<b>Extension watch</b> started Jonas Ek']];
     var Q='A senior backend engineer for payments, 1 Dec';
     hw.innerHTML='<div class="ph3" aria-hidden="true">'
-      +'<div class="ph3-c ph3-l"><div class="ph3-in"><span class="ph3-k ph3-dawn">Find</span><b class="ph3-h">Good morning, Anna. Who do you want to hire?</b><div class="ph3-q"><span class="ph3-t"></span><i class="ph3-car"></i></div><div class="ph3-st">'+tick+'Request drafted · 3 suppliers picked</div></div></div>'
+      +'<div class="ph3-c ph3-l"><div class="ph3-in"><span class="ph3-k ph3-dawn">Source</span><b class="ph3-h">Good morning, Anna. Who do you want to hire?</b><div class="ph3-q"><span class="ph3-t"></span><i class="ph3-car"></i></div><div class="ph3-st">'+tick+'Request drafted · 3 suppliers picked</div></div></div>'
       +'<div class="ph3-c ph3-m"><div class="ph3-in"><span class="ph3-k ph3-day">Control</span><b class="ph3-h">Consultants · 8 active</b><div class="ph3-tl">'+rows.map(function(r){return '<span class="ph3-n">'+r[0]+'<small> · '+r[1]+'</small></span><span class="ph3-lane"><i style="left:'+r[2]+'%;right:'+(100-r[3])+'%;background:'+r[4]+'"></i></span>';}).join('')+'</div><div class="ph3-st">'+tick+'Contract for Omar Haddad matches the request</div></div></div>'
       +'<div class="ph3-c ph3-r"><div class="ph3-in"><span class="ph3-k ph3-night">Automate</span><b class="ph3-h">Agent log · today</b><div class="ph3-log">'+log.map(function(l){return '<div class="ph3-lr"><span>'+l[0]+'</span><i></i><span>'+l[1]+'</span></div>';}).join('')+'</div></div></div></div>';
     var q=hw.querySelector('.ph3-t'),sts=[].slice.call(hw.querySelectorAll('.ph3-st')),bars=[].slice.call(hw.querySelectorAll('.ph3-lane i')),lr=[].slice.call(hw.querySelectorAll('.ph3-lr'));
@@ -649,6 +699,53 @@
         tm.push(setTimeout(function(){if(run)cycle();},350+its.length*420+3600));}
       watch(m,function(){if(!run){run=true;cycle();}},function(){run=false;clear();its.forEach(function(e){e.classList.add('on');});});});
   }
+  function siteLinks(){
+    var path=location.pathname.replace(/\/+$/,'');
+    document.querySelectorAll('a.f-footer-link[href="/60-days-with-fill"] div').forEach(function(label){
+      if(label.textContent.trim()==='Your first 60-days')label.textContent='Your first 60 days';
+    });
+    if(path==='/partners/partners'){
+      var contact=document.querySelector('a.cmp-btn-link[href^="mailto:"]');
+      var hero=document.querySelector('a.cmp-btn-link[href="/book-a-demo"]');
+      if(contact&&hero&&contact.textContent.trim()===hero.textContent.trim())hero.href=contact.href;
+    }
+    if(path==='/source'||path==='/control'){
+      var action=document.querySelector('.cl-hero .cl-ghost[href="/book-a-demo"]');
+      // Webflow scrolls to the target's top, ignoring scroll-margin. The steps
+      // container includes the space above its heading for the fixed nav.
+      var steps=document.querySelector('.fl-steps');
+      if(!action||!steps)return;
+      if(!steps.id)steps.id='how-it-works';
+      steps.tabIndex=-1;
+      action.href='#'+steps.id;
+      action.textContent='See how it works';
+      // Use native fragment navigation. The delegated Webflow scroll handler
+      // sometimes updates the hash on phones without moving to the target.
+      action.addEventListener('click',function(event){event.stopPropagation();});
+    }
+  }
+
+  /* Cookie Consent inserts its own dialog after startup. Reserve the actual
+     height, including wrapping, safe area and the user's text size. */
+  function consentSpace(){
+    if(!('ResizeObserver' in window))return;
+    var root=document.documentElement;
+    function bind(){
+      var banner=document.querySelector('.cc-window.cc-floating');
+      if(!banner)return false;
+      function measure(){
+        root.style.setProperty('--fill-consent-height',banner.offsetHeight+'px');
+      }
+      new ResizeObserver(measure).observe(banner);
+      measure();
+      return true;
+    }
+    if(!bind()){
+      var observer=new MutationObserver(function(){if(bind())observer.disconnect();});
+      observer.observe(document.body,{childList:true});
+    }
+  }
+
   /* Name the footer logo link for screen readers. Mark the nav as scrolled past the top on every page. Pages with their own frosted or dark scrolled nav (home, Source, Control, Agents) style .hv-scrolled; elsewhere the class does nothing. */
   function navScrolled(){
     document.querySelectorAll('a.f-footer-logo').forEach(function(a){if(!a.getAttribute('aria-label')&&!a.textContent.trim())a.setAttribute('aria-label','Fill home');});
@@ -695,7 +792,7 @@
     var n=document.createElement('nav');n.className='sdf-legal';n.setAttribute('aria-label','Legal');
     var a=document.createElement('a');a.href='/privacy';a.textContent='Privacy policy';n.appendChild(a);c.parentNode.appendChild(n);
   }
-  ready(function(){[navScrolled,hubHits,gaps,agentCheck,glassCarousel,ruleCard,productList,productHero,cmpHub,compareLinks,cmpMotion,srcComposer,readSk,srcHero,heroType,glassFrames,tmsSsab,customerLogos,tmsLinks,askAi,privacyRow,cwReplay,sharpImgs].forEach(function(f){try{f();}catch(e){}});setTimeout(function(){try{sharpImgs();glassFrames();customerLogos();tmsLinks();privacyRow();}catch(e){}},1200);addEventListener('load',function(){try{sharpImgs();}catch(e){}});});
+  ready(function(){[navScrolled,siteLinks,consentSpace,hubHits,gaps,agentCheck,glassCarousel,ruleCard,productList,productHero,cmpHub,compareLinks,cmpMotion,srcComposer,readSk,sourcePreview,srcHero,heroType,glassFrames,tmsSsab,customerLogos,tmsLinks,askAi,privacyRow,cwReplay,sharpImgs].forEach(function(f){try{f();}catch(e){}});setTimeout(function(){try{sharpImgs();glassFrames();customerLogos();tmsLinks();privacyRow();}catch(e){}},1200);addEventListener('load',function(){try{sharpImgs();}catch(e){}});});
 })();
 /* ===== raster (reeded glass on the sundown glows) =====
    Every large radial-gradient glow is seen through vertical glass ribs, and nothing is laid over the colour, so
