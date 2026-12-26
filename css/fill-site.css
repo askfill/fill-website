@@ -800,15 +800,16 @@ html.fp-on .section-blog{margin-top:24px!important}
 /* Source: keep the full Webflow animation mounted for desktop resizing. */
 .fill-request{display:none}
 @media (max-width:991px){
+  /* The site raster filter refracts radial gradients and all their children.
+     Use a warm shadow on the card so its text is never filtered. */
   html body .cl-stage:has(>.fill-request){
-    height:auto!important;clip-path:none;margin:44px auto 0;padding:16px 24px 24px;
-    background:radial-gradient(ellipse at 50% 80%,#ffcdb7,transparent 67%)
+    height:auto!important;clip-path:none;margin:44px auto 0;padding:16px 24px 24px
   }
   .cl-stage:has(>.fill-request)>.cl-hwin{visibility:hidden;pointer-events:none}
   .fill-request{
     display:block;position:relative;max-width:480px;margin:auto;padding:20px;box-sizing:border-box;
     background:#fff;color:#16161a;border-radius:16px;border:1px solid #e8e7e5;
-    box-shadow:0 0 0 7px #ffffff80,0 16px 36px -18px #24163844;
+    box-shadow:0 0 0 7px #ffffff80,0 16px 36px -18px #24163844,0 18px 48px -16px #ffcdb7;
     font:400 15px/1.45 "DM Sans",system-ui,sans-serif
   }
   .fill-request b{font-size:16px;font-weight:600}
