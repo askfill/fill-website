@@ -902,3 +902,26 @@ html.fp-on .section-blog{margin-top:24px!important}
   html body .fsc .fill-estimate strong{color:#fff!important;text-align:right;font-weight:600;overflow-wrap:anywhere}
   .fsc .fsc-stage :is(input,summary,select){scroll-margin-top:155px}
 }
+
+/* On landscape phones, keep the second line clear of both the decorative
+   artwork and the first-visit consent panel. */
+@media(orientation:landscape) and (max-height:520px){
+  html body .op:not(.night) .op-stage.fill-short-intro .op-box .st.st-c.dr-t{
+    font-size:76px!important;line-height:1.04!important;
+    text-shadow:0 0 12px #f4f3ef,0 0 24px #f4f3ef,0 0 36px #f4f3ef
+  }
+}
+/* The phone scene has a fixed 300px centre. Lift it as a unit so captions
+   and their buttons remain in sync on small first-visit screens. */
+@media(max-width:539px) and (max-height:710px) and (orientation:portrait){
+  body:has(.cc-window:not(.cc-invisible)) .op.night .op-stage{
+    translate:0 clamp(-86px,calc(100svh - var(--fill-consent-height,0px) - 548px),0px)
+  }
+}
+@media(max-width:539px) and (max-height:610px) and (orientation:portrait){
+  body:has(.cc-window:not(.cc-invisible)) .op.night .op-box :is(.ad,.rsx){margin-top:-112px}
+  body:has(.cc-window:not(.cc-invisible)) .op.night .op-box .alist{top:-92px}
+}
+@media(max-width:349px){
+  html body.p11-ag .op.night .op-stage .op-box .st.st-c:first-of-type{font-size:94px!important}
+}

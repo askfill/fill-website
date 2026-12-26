@@ -1563,6 +1563,7 @@
     picker.append('Question',select);
     wrap.before(picker);
     wrap.removeAttribute('tabindex');
+    wrap.setAttribute('aria-label','Bids by supplier. Use the arrow keys to move between answers.');
     var current,available;
     function answer(r,c){return rows[r].cells[c.cellIndex].querySelector('button');}
     function focusCell(button){
@@ -1659,6 +1660,13 @@
     function edited(){note.hidden=true;}
     stage.addEventListener('input',edited);
     stage.addEventListener('change',edited);
+    // The existing formatter always appends the plural, even at the first step.
+    var requests=field('count-r');
+    function singular(){
+      if(requests.getAttribute('aria-valuetext')==='1 requests')requests.setAttribute('aria-valuetext','1 request');
+    }
+    new MutationObserver(singular).observe(requests,{attributeFilter:['aria-valuetext']});
+    singular();
     ['spend','count'].forEach(function(name){
       var input=field(name),slider=field(name+'-r');
       slider.addEventListener('keydown',function(e){
