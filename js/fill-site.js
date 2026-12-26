@@ -42,8 +42,6 @@
   function customers(){
     if(!/^\/customers(-sundown)?$/.test(path))return;
     document.body.classList.add('p11-dark');
-    var demo=document.querySelector('a.sec-btn-pill[href="/book-a-demo"]');
-    if(demo)demo.textContent='Book a demo';
     var nav=document.querySelector('.nav-v2');if(nav){nav.classList.add('sd-nav-dark');nav.style.setProperty('--sd-nav-bg','#0a0a0a');}
     try{dispatchEvent(new Event('scroll'));}catch(e){}
   }
@@ -701,6 +699,9 @@
   }
   function siteLinks(){
     var path=location.pathname.replace(/\/+$/,'');
+    document.querySelectorAll('a.sec-btn-pill[href="/book-a-demo"]').forEach(function(link){
+      if(/^(Request a demo|See the product)$/.test(link.textContent.trim()))link.textContent='Book a demo';
+    });
     document.querySelectorAll('a.f-footer-link[href="/60-days-with-fill"] div').forEach(function(label){
       if(label.textContent.trim()==='Your first 60-days')label.textContent='Your first 60 days';
     });

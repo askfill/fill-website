@@ -769,8 +769,26 @@ html.fp-on .section-blog{margin-top:24px!important}
   html body:has(.cc-window:not(.cc-invisible)) .op:not(.night) .op-stage{
     translate:0 min(0px,calc(100svh - var(--fill-consent-height,0px) - 514px))
   }
-  html body .cl .cl-hero{padding-top:96px}
+}
+@media (max-width:539px) and (max-height:839px){
+  html body .cl .cl-hero{padding-top:96px!important}
+  html body .cl-hero .cl-hero-in{gap:16px}
+  html body .cl-hero h1.cl-h1{font-size:clamp(32px,10vw,40px)!important}
+  html body .cl-hero .cl-hero-r>p{font-size:16px!important;line-height:1.45!important}
   html body .cl-hero .cl-btns{margin-top:18px}
+}
+@media (max-width:365px){
+  html body .cl-hero .cl-btns{gap:8px!important}
+  html body .cl-hero .cl-btns>a{padding-inline:12px!important;font-size:14px!important}
+}
+@media (max-width:539px) and (max-height:610px){
+  html body .cl .cl-hero{padding-top:76px!important}
+  html body .cl-hero .cl-hero-in{gap:10px;padding-inline:16px!important}
+  html body .cl-hero .fl-eb{margin-bottom:8px!important}
+  html body .cl-hero h1.cl-h1{font-size:30px!important}
+  html body .cl-hero .cl-hero-r>p{font-size:15px!important;line-height:1.4!important}
+  html body .cl-hero .cl-btns{margin-top:12px}
+  html body .cc-window.cc-floating.cc-bottom{padding-block:8px calc(8px + env(safe-area-inset-bottom))}
 }
 
 /* Only the two editorial collections have featured cards. The changelog
