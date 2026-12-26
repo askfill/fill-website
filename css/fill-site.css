@@ -596,8 +596,8 @@ html body .cmh.cmh-js .cmh-card{opacity:0;transform:translateY(14px)}html body .
 html body .cmh.cmh-js .cmh-card.on:hover{transform:translateY(-3px)}
 html body .cmh.cmh-js .cmh-y{opacity:0;transform:scale(.7);transition:opacity .35s,transform .45s cubic-bezier(.2,.9,.3,1.4)}html body .cmh.cmh-js .cmh-y.on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){html body .cmh.cmh-js .cmh-card,html body .cmh.cmh-js .cmh-y{opacity:1!important;transform:none!important;transition:none!important}}
-@media (max-width:767px){html body .cmh-hero{padding-top:72px;padding-bottom:32px}html body .cmh h1{font-size:40px}html body .cmh h2{font-size:28px}html body .cmh-lead{font-size:17px}html body .cmh-body{gap:48px}html body .cmh-grid{grid-template-columns:minmax(0,1fr)}html body .cmh-c{padding:0 16px}}
-@media (max-width:767px){html body .cmh-hero{padding-bottom:44px}
+@media (max-width:767px){html body .cmh h1{font-size:40px}html body .cmh h2{font-size:28px}html body .cmh-lead{font-size:17px}html body .cmh-body{gap:48px}html body .cmh-grid{grid-template-columns:minmax(0,1fr)}html body .cmh-c{padding-inline:16px}
+html body .cmh-hero{padding-top:calc(var(--nav-v2-h,64px) + 24px);padding-bottom:44px}
 html body .cmh-tb{min-width:0;width:auto}html body .cmh-tb tr{display:flex}
 html body .cmh-tb th,html body .cmh-tb td{flex:0 0 112px;box-sizing:border-box;padding:14px 10px}
 html body .cmh-tb th:first-child{flex:0 0 148px;padding-left:16px;position:sticky;left:0;z-index:1;background:#FFFFFF;box-shadow:1px 0 0 #F1F0EE}
@@ -740,7 +740,7 @@ html.fp-on .section-blog{margin-top:24px!important}
 
 /* Keep consent choices clear of left-aligned hero actions and the mobile menu. */
 @media (min-width:768px){
-  body:has(.header .f-logo-button-wrapper.left) .cc-window.cc-floating.cc-left{left:auto;right:16px}
+  body:has(.header .f-logo-button-wrapper.left, .fh-grid .f-button-wrapper .cta-2[href="/book-a-demo"]) .cc-window.cc-floating.cc-left{left:auto;right:16px}
   body:has(.cc-window.cc-floating:not(.cc-invisible)){--fill-consent-gap:16px}
 }
 @media (max-width:991px){
@@ -791,10 +791,10 @@ html.fp-on .section-blog{margin-top:24px!important}
   html body .cc-window.cc-floating.cc-bottom{padding-block:8px calc(8px + env(safe-area-inset-bottom))}
 }
 
-/* Only the two editorial collections have featured cards. The changelog
-   shares .section-blog and has its own layout. */
+/* Use the same desktop gutters for featured collections and the changelog.
+   The mobile changelog already has its own inset. */
 @media (min-width:768px){
-  html body .section-blog:has(.fb-featured-wrap){padding-inline:24px}
+  html body .section-blog:has(.fb-featured-wrap, .is-changelog-feed){padding-inline:24px}
 }
 
 /* Source: keep the full Webflow animation mounted for desktop resizing. */

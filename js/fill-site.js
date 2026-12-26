@@ -673,6 +673,14 @@
   function cmpHub(){
     var h=document.querySelector('.cmh');if(!h||h.classList.contains('cmh-js'))return;
     document.body.classList.add('pl-glow');
+    // Let native fragment navigation honor the section's scroll margin.
+    // Webflow's delegated click handler otherwise scrolls under the fixed nav.
+    h.querySelectorAll('.cmh-jump a[href^="#"]').forEach(function(link){
+      var section=document.getElementById(link.hash.slice(1));
+      if(!section||!h.contains(section))return;
+      section.tabIndex=-1;
+      link.addEventListener('click',function(event){event.stopPropagation();});
+    });
     var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(rm||!('IntersectionObserver' in window))return;
     h.classList.add('cmh-js');
