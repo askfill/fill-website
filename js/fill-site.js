@@ -724,6 +724,26 @@
   }
   function siteLinks(){
     var path=location.pathname.replace(/\/+$/,'');
+    // Let the browser use the same header inset for clicks and deep links.
+    document.querySelectorAll('.intv-nav-link[href^="#"]').forEach(function(link){
+      var section=document.getElementById(link.hash.slice(1));
+      if(!section||!section.matches('.intv-cat'))return;
+      section.tabIndex=-1;
+      link.addEventListener('click',function(event){event.stopPropagation();});
+    });
+    // Only replace the old invitations while they have no signup destination.
+    if(path==='/mcp'){
+      var tag=document.querySelector('.mcp-tag');
+      if(tag&&tag.textContent.trim()==='In development: join the early beta'&&!tag.querySelector('a,button')){
+        tag.textContent='In development';
+      }
+    }
+    if(path==='/insights/changelog'){
+      var intro=document.querySelector('.hero.resources .limit-1010 .w-container p');
+      if(intro&&!intro.querySelector('a')&&intro.textContent.trim().endsWith('through our newsletter')){
+        intro.textContent='See what the Fill product team has shipped each month.';
+      }
+    }
     if(path==='/size/midsize'||path==='/size/enterprises'){
       document.querySelectorAll('a.cta-2.w-button[href="/book-a-demo"]').forEach(function(link){
         if(link.textContent.trim()==='Get started')link.textContent='Book a demo';
@@ -1581,6 +1601,7 @@
       });
       if(media.matches)wrap.scrollLeft=0;
       if(!current||!current.offsetWidth)focusCell(answer(0,col));
+      checkQuote();
     }
     function refresh(){
       var value=select.value;
@@ -1594,6 +1615,14 @@
       var button=root.querySelector('.rv-c:not([hidden]) .rv-x');
       if(button)button.click();
     }
+    // The embedded walkthrough can open an answer in a column the phone
+    // picker hides. Use its own close action to stop playback before paint.
+    function checkQuote(){
+      var pressed=table.querySelector('td button[aria-pressed="true"]');
+      if(pressed&&pressed.closest('.fill-bid-away,[hidden]'))close();
+    }
+    var card=root.querySelector('.rv-c');
+    if(card)new MutationObserver(checkQuote).observe(card,{attributes:true,attributeFilter:['hidden']});
     select.addEventListener('change',function(){close();show();});
     table.querySelectorAll('td button').forEach(function(b){b.tabIndex=-1;});
     table.addEventListener('focusin',function(e){
@@ -1628,6 +1657,93 @@
     refresh();
   }
   function start(){document.querySelectorAll('[data-rv]').forEach(compare);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+
+/* The guide rebuilds its table after each edit. Keep focus and the visible
+   option names in sync without changing the guide's state or CSV export. */
+(function(){
+  function matrix(){
+    var table=document.getElementById('vbg-mx');
+    if(!table)return;
+    var wrap=table.closest('.vbg-wrap');
+    if(!wrap)return;
+    var hint=document.createElement('span');
+    hint.className='fill-matrix-hint';
+    hint.textContent='Scroll sideways to compare and score options.';
+    wrap.before(hint);
+    function labels(){
+      var names=table.querySelectorAll('thead input[data-o]');
+      table.querySelectorAll('tbody td,tfoot td').forEach(function(cell){
+        if(!cell.children.length)return;
+        var option=names[cell.cellIndex-2];
+        var label=document.createElement('span');
+        label.className='fill-matrix-label';
+        label.setAttribute('aria-hidden','true');
+        label.textContent=option?option.value:'Importance';
+        cell.prepend(label);
+      });
+    }
+    new MutationObserver(labels).observe(table,{childList:true});
+    labels();
+    table.addEventListener('focusin',function(event){
+      var control=event.target;
+      if(control.closest('.vbg-c1')||wrap.scrollWidth<=wrap.clientWidth)return;
+      var left=table.querySelector('.vbg-c1').getBoundingClientRect().right+6;
+      var right=wrap.getBoundingClientRect().right-6;
+      var box=control.getBoundingClientRect();
+      if(box.left<left)wrap.scrollLeft+=box.left-left;
+      else if(box.right>right)wrap.scrollLeft+=box.right-right;
+    });
+  }
+
+  function ranges(){
+    if(!/^\/book-a-demo\/?$/.test(location.pathname))return;
+    document.querySelectorAll('fieldset.bd-f .bd-opts').forEach(function(group){
+      var legend=group.closest('fieldset').querySelector('legend');
+      var optional=legend&&legend.querySelector('small');
+      var first=group.querySelector('input[type="radio"]');
+      if(!first||!optional||first.required)return;
+      if(first.name==='consultants'){
+        function addRange(value,before){
+          if(group.querySelector('input[value="'+value+'"]'))return;
+          var label=document.createElement('label'),input=document.createElement('input');
+          var text=document.createElement('span');
+          input.type='radio';
+          input.name=first.name;
+          input.value=text.textContent=value;
+          label.append(input,text);
+          group.insertBefore(label,before);
+        }
+        addRange('0',group.firstChild);
+        addRange('2501+',null);
+        group.classList.add('fill-counts');
+      }
+      var clear=document.createElement('button');
+      clear.type='button';
+      clear.className='fill-clear-range';
+      clear.textContent='Clear';
+      clear.setAttribute('aria-label','Clear '+first.name+' selection');
+      optional.after(clear);
+      function sync(){
+        optional.hidden=!!group.querySelector('input:checked');
+        clear.hidden=!optional.hidden;
+      }
+      group.addEventListener('change',sync);
+      clear.addEventListener('click',function(){
+        var choice=group.querySelector('input:checked');
+        if(!choice)return;
+        choice.checked=false;
+        choice.focus({preventScroll:true});
+        choice.dispatchEvent(new Event('input',{bubbles:true}));
+        choice.dispatchEvent(new Event('change',{bubbles:true}));
+      });
+      if(first.form)first.form.addEventListener('reset',function(){requestAnimationFrame(sync);});
+      addEventListener('pageshow',sync);
+      sync();
+    });
+  }
+  function start(){matrix();ranges();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 

@@ -833,9 +833,6 @@ html.fp-on .section-blog{margin-top:24px!important}
 .nav-v2.is-open :is(button,a):focus-visible{outline:2px solid #3354c5!important;outline-offset:-3px}
 .op:not(.night) .op-box .dr-t,.op:not(.night) .op-box .dr-t+.st-c{translate:0 var(--fill-intro-shift,0px)}
 .op:not(.night) .op-stage.fill-short-intro .dr-cta{top:var(--fill-intro-button)!important}
-@media(min-width:768px) and (max-width:991px) and (max-height:520px){
-  body:has(.cc-window.cc-floating:not(.cc-invisible)) .op-stage .dr-cta{translate:calc(25vw - 20px) 0}
-}
 
 /* Agent descriptions keep the timeline of their scene, with full-size type. */
 .fill-agent-skip{display:none}
@@ -924,4 +921,60 @@ html.fp-on .section-blog{margin-top:24px!important}
 }
 @media(max-width:349px){
   html body.p11-ag .op.night .op-stage .op-box .st.st-c:first-of-type{font-size:94px!important}
+}
+
+/* A wide, shallow consent bar leaves the centre of short landscape heroes
+   free for the booking actions. Keep the two choices equally prominent. */
+@media (min-width:540px) and (max-height:560px) and (orientation:landscape){
+  html body .cc-window.cc-floating.cc-bottom{
+    inset:auto 0 0;width:100%;max-width:none;box-sizing:border-box;
+    flex-direction:row;align-items:center;justify-content:center;gap:16px;
+    padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    font-size:14px;line-height:18px
+  }
+  html body .cc-window.cc-floating .cc-message{flex:0 1 660px;margin:0!important}
+  html body .cc-window.cc-floating .cc-compliance{flex:0 0 212px}
+  html body .cc-window.cc-floating .cc-btn{padding:11px 4px;font-size:14px;line-height:20px}
+}
+
+.intv-cat[id]{scroll-margin-top:calc(var(--nav-v2-h,64px) + 16px)}
+
+/* Bring the original show links back without the full desktop introduction. */
+@media (max-width:991px){
+  html.fp-on body .section-8.tight{display:block;margin:0;padding:92px 0 0}
+  html.fp-on .section-8 :is(.f-section-large-7,.f-section-regular-2){padding:0}
+  html.fp-on .section-8 .f-margin-bottom-67{margin:0}
+  html.fp-on .section-8 .f-paragraph-large-9{display:none}
+  html.fp-on .section-8 p.links{margin:0 0 10px}
+  html.fp-on .section-8 .wf-layout-layout{padding-block:0}
+  html.fp-on .section-blog{padding-top:0}
+  html.fp-on .section-blog .fb-featured-wrap{margin-top:0}
+}
+
+/* Keep the option name next to each score even far down the matrix. */
+.fill-matrix-label,.fill-matrix-hint{display:none}
+.vbg .vbg-mx :is(select,input,button,summary){scroll-margin-block:82px 14px}
+@media (max-width:767px){
+  .vbg .vbg-mx th.vbg-c1{min-width:124px;max-width:136px;overflow-wrap:anywhere}
+  .vbg .vbg-mx :is(th,td){padding-inline:9px}
+  .vbg .vbg-mx select{min-height:44px}
+  .fill-matrix-label,.fill-matrix-hint{display:block;color:#55524e;font:500 13px/1.35 "DM Sans",sans-serif}
+  .fill-matrix-label{margin-bottom:5px;max-width:124px;overflow-wrap:anywhere}
+  .fill-matrix-hint{margin-bottom:10px}
+}
+
+.bd-card .bd-f button.fill-clear-range{
+  display:inline-block;width:auto;height:32px;vertical-align:baseline;
+  background:none;color:#2948ad;cursor:pointer;font:500 14px/20px "DM Sans",sans-serif;
+  padding:6px;margin:-6px 0;text-decoration:underline;text-underline-offset:3px
+}
+.bd-f .fill-clear-range[hidden]{display:none}
+.bd-f .bd-opts.fill-counts{display:flex;flex-wrap:wrap}
+.bd-f .fill-counts label{flex:1 0 calc((100% - 16px)/3)}
+@media(max-width:390px){
+  .bd-frame .bd-card{padding-inline:clamp(16px,calc(30vw - 80px),32px)}
+  .bd-f .bd-opts label{font-size:14px;white-space:nowrap}
+}
+@media(max-width:359px){
+  .bd-card .bd-f :is(legend,small),.bd-f .bd-opts label{font-size:13px}
 }
