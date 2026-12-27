@@ -938,6 +938,8 @@ html.fp-on .section-blog{margin-top:24px!important}
 }
 
 .intv-cat[id]{scroll-margin-top:calc(var(--nav-v2-h,64px) + 16px)}
+.intv-cat[tabindex="-1"]:focus{outline:none}
+.intv-cat[tabindex="-1"]:focus-visible .intv-cat-h2{outline:2px solid #3354c5;outline-offset:4px;border-radius:4px}
 
 /* Bring the original show links back without the full desktop introduction. */
 @media (max-width:991px){
@@ -973,8 +975,9 @@ html.fp-on .section-blog{margin-top:24px!important}
 .bd-f .fill-counts label{flex:1 0 calc((100% - 16px)/3)}
 @media(max-width:390px){
   .bd-frame .bd-card{padding-inline:clamp(16px,calc(30vw - 80px),32px)}
-  .bd-f .bd-opts label{font-size:14px;white-space:nowrap}
+  .bd-card .bd-f .bd-opts label{font-size:14px;white-space:nowrap}
 }
 @media(max-width:359px){
-  .bd-card .bd-f :is(legend,small),.bd-f .bd-opts label{font-size:13px}
+  .bd-card .bd-f :is(legend,small),.bd-card .bd-f .bd-opts label{font-size:13px}
+  .bd-card .bd-f .bd-opts{gap:6px}
 }
